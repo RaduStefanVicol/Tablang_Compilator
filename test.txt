@@ -1,0 +1,8 @@
+int x;
+int a;
+float f;
+begin_progr
+x:=1;
+a:=1234567890;
+f:=1.32;
+end_progr
