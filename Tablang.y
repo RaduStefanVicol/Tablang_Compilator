@@ -13,6 +13,8 @@ using namespace std; //adaugat ca sa fim comozi
 //<string> si <fstream> le-am adaugat pt afisare rand eroare full
 #include <string>
 #include <fstream>
+#include <cstring>
+#include <cstdlib>
 
 vector<string> sourceLines; //fisier citire adaugat pt rand eroare
 
@@ -33,80 +35,239 @@ void yyerror(const char * s);
     // ParamList* params; //nu tb la pct 1 lab 12 + eroare + ne tb mai tarziu maybe
 }
 
-%token BGIN END ASSIGN
-%token<string> ID TYPE
-%token<ival> NR
+/* cuvinte cheie */
+%token RUN RECORD TABLE VOID
+%token IF ELSE FOREACH IN RETURN
+%token INSERT INTO VALUES UPDATE SET WHERE DELETE FROM SELECT
+%token PRINT SHOW
+
+/* operatori din mai multe caractere */
+%token ASSIGN EQ NEQ LE GE AND OR
+
+/* literali si identificatori */
+%token<string> ID TYPE STR
+%token<ival> NR BNR
 %token<fval> FNR
-%token RTYPE IF ELSE STRING //token not used warning ca nu am implementat
+
+%type<string> type_spec
 
 //%type<params> list_param //nu tb la pct 1 lab 12 + eroare + ne tb mai tarziu maybe
 
-//astea cu %left le-am luat din EXPR din laborator din expr.y
+/* precedenta, de la cea mai mica la cea mai mare
+   (%left '+' '-' si '*' '/' erau deja in EXPR din laborator) */
+%left OR
+%left AND
+%nonassoc EQ NEQ '<' '>' LE GE
 %left '+' '-'
-%left '*' '/'
+%left '*' '/' '%'
+%right '!' UMINUS
+
 %start progr
 
 %%
 
-progr : declarations main
+/* ---------------- scope-ul global ----------------
+   tipuri record, variabile globale si definitii de functii,
+   urmate de blocul run { ... } (obligatoriu, la final) */
+
+progr : globals run_block
       // {if (analyzer->errors() == 0) cout<< "The program is correct!" << endl;}
       ;
 
-declarations : decl
-             | declarations decl
-             ;
+globals : /* vid */
+        | globals global
+        ;
 
-/* in scope-ul global: declaratii de variabile si de functii */
-decl : var_decl
-     | func_decl
-     ;
+global : record_def
+       | var_decl
+       | func_def
+       ;
 
-var_decl : TYPE ID ';'
+/* tipurile record se pot defini doar aici, in scope-ul global */
+record_def : RECORD ID '{' field_list '}'
+           ;
+
+field_list : field_decl
+           | field_list field_decl
+           ;
+
+field_decl : type_spec ID ';'
+           ;
+
+/* tipuri: predefinite (int, float, string, bool), un record (prin nume)
+   sau table<NumeRecord> */
+type_spec : TYPE                  { $$ = $1; }
+          | ID                    { $$ = $1; }
+          | TABLE '<' ID '>'      {
+                                      $$ = (char*)malloc(strlen($3) + 8);
+                                      sprintf($$, "table<%s>", $3);
+                                  }
+          ;
+
+var_decl : type_spec ID ';'
          // { analyzer->declareVar($1, $2); }
          ;
 
-func_decl : TYPE ID '(' list_param ')' ';'
-          // { analyzer->declareFunc($1, $2, $4); }
-          ;
+/* functiile se definesc doar global (nu exista func_def in interiorul unui body) */
+func_def : type_spec ID '(' params ')' body
+         // { analyzer->declareFunc($1, $2, $4); }
+         | VOID ID '(' params ')' body
+         ;
 
-list_param : TYPE ID
-           | list_param ',' TYPE ID
+params : /* vid */
+       | list_param
+       ;
+
+list_param : type_spec ID
+           | list_param ',' type_spec ID
            ;
 
-
-/* Intrarea intr-un scope nou: actiunea din mijlocul regulii se executa imediat
-   dupa ce parserul a citit begin_progr, adica INAINTE de declaratiile si
-   instructiunile blocului; iesirea din scope, la reducerea regulii (dupa end_progr). */
+/* ---------------- blocuri ----------------
+   In functii si in run, toate declaratiile sunt grupate la inceput (decls),
+   urmate de instructiuni (stmts). Blocurile din if / foreach (block) nu au
+   sectiune de declaratii, deci o declaratie in alta parte da syntax error. */
 
 //main : BGIN { analyzer->enterScope("main"); }
 //       list END { analyzer->exitScope(); }
 //     ;
 
-main : BGIN list END
-     ;
-
-list : statement ';'
-     | list statement ';'
-     | list var_decl
-     | var_decl
-     ;
-
-statement : ID ASSIGN ID
-          | ID ASSIGN NR
-          | ID ASSIGN FNR
-          | ID '(' call_list ')'
+run_block : RUN body
           ;
 
-call_list : NR
-          | call_list ',' NR
+body : '{' decls stmts '}'
+     ;
+
+decls : /* vid */
+      | decls var_decl
+      ;
+
+block : '{' stmts '}'
+      ;
+
+/* stmts poate fi vid, dar stmt_list nu: asa nu avem conflict intre
+   "inca o declaratie" si "incepe lista de instructiuni" */
+stmts : /* vid */
+      | stmt_list
+      ;
+
+stmt_list : statement
+          | stmt_list statement
           ;
+
+/* ---------------- instructiuni ---------------- */
+
+statement : lvalue ASSIGN expr ';'
+          | lvalue ASSIGN select_query ';'     /* tabel := select ... */
+          | call ';'
+          | PRINT '(' expr ')' ';'
+          | SHOW '(' ID ')' ';'
+          | RETURN expr ';'
+          | RETURN ';'
+          | if_stmt
+          | FOREACH '(' ID IN ID ')' block
+          | query ';'
+          ;
+
+if_stmt : IF '(' expr ')' block
+        | IF '(' expr ')' block ELSE block
+        | IF '(' expr ')' block ELSE if_stmt
+        ;
+
+/* ---------------- interogari pe tabele ---------------- */
+
+query : INSERT INTO ID VALUES expr                 /* expr: un record */
+      | UPDATE ID SET set_list where_opt
+      | DELETE FROM ID where_opt
+      | select_query
+      ;
+
+select_query : SELECT field_sel FROM ID where_opt
+             ;
+
+field_sel : '*'
+          | id_list
+          ;
+
+id_list : ID
+        | id_list ',' ID
+        ;
+
+set_list : set_item
+         | set_list ',' set_item
+         ;
+
+set_item : ID ASSIGN expr
+         ;
+
+where_opt : /* vid */
+          | WHERE expr
+          ;
+
+/* ---------------- expresii ----------------
+   aritmetice, booleene si de comparatie; tipurile se verifica semantic */
+
+expr : expr '+' expr
+     | expr '-' expr
+     | expr '*' expr
+     | expr '/' expr
+     | expr '%' expr
+     | '-' expr %prec UMINUS
+     | expr AND expr
+     | expr OR expr
+     | '!' expr
+     | expr EQ expr
+     | expr NEQ expr
+     | expr '<' expr
+     | expr '>' expr
+     | expr LE expr
+     | expr GE expr
+     | '(' expr ')'
+     | NR
+     | FNR
+     | STR
+     | BNR
+     | lvalue
+     | call
+     | record_lit
+     ;
+
+/* variabila sau acces la camp: s.nume, a.b.c */
+lvalue : ID
+       | lvalue '.' ID
+       ;
+
+call : ID '(' args ')'
+     ;
+
+args : /* vid */
+     | arg_list
+     ;
+
+arg_list : expr
+         | arg_list ',' expr
+         ;
+
+/* literal de record: Student{ nume: "Ana", varsta: 20 } */
+record_lit : ID '{' field_inits '}'
+           ;
+
+field_inits : /* vid */
+            | field_init_list
+            ;
+
+field_init_list : field_init
+                | field_init_list ',' field_init
+                ;
+
+field_init : ID ':' expr
+           ;
 
 %%
 
 void yyerror(const char * s) {
     cout << "error:" << s << " at line: " << yylineno << endl;
 
-    if (yylineno > 0 && yylineno <= sourceLines.size()) {
+    if (yylineno > 0 && yylineno <= (int)sourceLines.size()) {
         cout << sourceLines[yylineno-1] << "<-aici eroarea\n";
     }
 }

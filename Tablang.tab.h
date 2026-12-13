@@ -61,17 +61,40 @@ extern int yydebug;
     YYEOF = 0,                     /* "end of file"  */
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
-    BGIN = 258,                    /* BGIN  */
-    END = 259,                     /* END  */
-    ASSIGN = 260,                  /* ASSIGN  */
-    ID = 261,                      /* ID  */
-    TYPE = 262,                    /* TYPE  */
-    NR = 263,                      /* NR  */
-    FNR = 264,                     /* FNR  */
-    RTYPE = 265,                   /* RTYPE  */
-    IF = 266,                      /* IF  */
-    ELSE = 267,                    /* ELSE  */
-    STRING = 268                   /* STRING  */
+    RUN = 258,                     /* RUN  */
+    RECORD = 259,                  /* RECORD  */
+    TABLE = 260,                   /* TABLE  */
+    VOID = 261,                    /* VOID  */
+    IF = 262,                      /* IF  */
+    ELSE = 263,                    /* ELSE  */
+    FOREACH = 264,                 /* FOREACH  */
+    IN = 265,                      /* IN  */
+    RETURN = 266,                  /* RETURN  */
+    INSERT = 267,                  /* INSERT  */
+    INTO = 268,                    /* INTO  */
+    VALUES = 269,                  /* VALUES  */
+    UPDATE = 270,                  /* UPDATE  */
+    SET = 271,                     /* SET  */
+    WHERE = 272,                   /* WHERE  */
+    DELETE = 273,                  /* DELETE  */
+    FROM = 274,                    /* FROM  */
+    SELECT = 275,                  /* SELECT  */
+    PRINT = 276,                   /* PRINT  */
+    SHOW = 277,                    /* SHOW  */
+    ASSIGN = 278,                  /* ASSIGN  */
+    EQ = 279,                      /* EQ  */
+    NEQ = 280,                     /* NEQ  */
+    LE = 281,                      /* LE  */
+    GE = 282,                      /* GE  */
+    AND = 283,                     /* AND  */
+    OR = 284,                      /* OR  */
+    ID = 285,                      /* ID  */
+    TYPE = 286,                    /* TYPE  */
+    STR = 287,                     /* STR  */
+    NR = 288,                      /* NR  */
+    BNR = 289,                     /* BNR  */
+    FNR = 290,                     /* FNR  */
+    UMINUS = 291                   /* UMINUS  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -80,14 +103,14 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 29 "Tablang.y"
+#line 31 "Tablang.y"
 
     char* string;
     int ival;
     float fval;
     // ParamList* params; //nu tb la pct 1 lab 12 + eroare + ne tb mai tarziu maybe
 
-#line 91 "Tablang.tab.h"
+#line 114 "Tablang.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
