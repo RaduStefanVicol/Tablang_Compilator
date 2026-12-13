@@ -9,7 +9,6 @@
 %option noyywrap
 %%
 "int"|"float"|"string"|"bool" {yylval.string = strdup(yytext); return TYPE;}
-"void"      {return VOID;}
 "record"    {return RECORD;}
 "table"     {return TABLE;}
 "run"       {return RUN;}

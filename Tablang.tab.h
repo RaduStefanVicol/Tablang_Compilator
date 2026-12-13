@@ -64,37 +64,36 @@ extern int yydebug;
     RUN = 258,                     /* RUN  */
     RECORD = 259,                  /* RECORD  */
     TABLE = 260,                   /* TABLE  */
-    VOID = 261,                    /* VOID  */
-    IF = 262,                      /* IF  */
-    ELSE = 263,                    /* ELSE  */
-    FOREACH = 264,                 /* FOREACH  */
-    IN = 265,                      /* IN  */
-    RETURN = 266,                  /* RETURN  */
-    INSERT = 267,                  /* INSERT  */
-    INTO = 268,                    /* INTO  */
-    VALUES = 269,                  /* VALUES  */
-    UPDATE = 270,                  /* UPDATE  */
-    SET = 271,                     /* SET  */
-    WHERE = 272,                   /* WHERE  */
-    DELETE = 273,                  /* DELETE  */
-    FROM = 274,                    /* FROM  */
-    SELECT = 275,                  /* SELECT  */
-    PRINT = 276,                   /* PRINT  */
-    SHOW = 277,                    /* SHOW  */
-    ASSIGN = 278,                  /* ASSIGN  */
-    EQ = 279,                      /* EQ  */
-    NEQ = 280,                     /* NEQ  */
-    LE = 281,                      /* LE  */
-    GE = 282,                      /* GE  */
-    AND = 283,                     /* AND  */
-    OR = 284,                      /* OR  */
-    ID = 285,                      /* ID  */
-    TYPE = 286,                    /* TYPE  */
-    STR = 287,                     /* STR  */
-    NR = 288,                      /* NR  */
-    BNR = 289,                     /* BNR  */
-    FNR = 290,                     /* FNR  */
-    UMINUS = 291                   /* UMINUS  */
+    IF = 261,                      /* IF  */
+    ELSE = 262,                    /* ELSE  */
+    FOREACH = 263,                 /* FOREACH  */
+    IN = 264,                      /* IN  */
+    RETURN = 265,                  /* RETURN  */
+    INSERT = 266,                  /* INSERT  */
+    INTO = 267,                    /* INTO  */
+    VALUES = 268,                  /* VALUES  */
+    UPDATE = 269,                  /* UPDATE  */
+    SET = 270,                     /* SET  */
+    WHERE = 271,                   /* WHERE  */
+    DELETE = 272,                  /* DELETE  */
+    FROM = 273,                    /* FROM  */
+    SELECT = 274,                  /* SELECT  */
+    PRINT = 275,                   /* PRINT  */
+    SHOW = 276,                    /* SHOW  */
+    ASSIGN = 277,                  /* ASSIGN  */
+    EQ = 278,                      /* EQ  */
+    NEQ = 279,                     /* NEQ  */
+    LE = 280,                      /* LE  */
+    GE = 281,                      /* GE  */
+    AND = 282,                     /* AND  */
+    OR = 283,                      /* OR  */
+    ID = 284,                      /* ID  */
+    TYPE = 285,                    /* TYPE  */
+    STR = 286,                     /* STR  */
+    NR = 287,                      /* NR  */
+    BNR = 288,                     /* BNR  */
+    FNR = 289,                     /* FNR  */
+    UMINUS = 290                   /* UMINUS  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -110,7 +109,7 @@ union YYSTYPE
     float fval;
     // ParamList* params; //nu tb la pct 1 lab 12 + eroare + ne tb mai tarziu maybe
 
-#line 114 "Tablang.tab.h"
+#line 113 "Tablang.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

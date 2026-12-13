@@ -36,7 +36,7 @@ void yyerror(const char * s);
 }
 
 /* cuvinte cheie */
-%token RUN RECORD TABLE VOID
+%token RUN RECORD TABLE
 %token IF ELSE FOREACH IN RETURN
 %token INSERT INTO VALUES UPDATE SET WHERE DELETE FROM SELECT
 %token PRINT SHOW
@@ -111,7 +111,6 @@ var_decl : type_spec ID ';'
 /* functiile se definesc doar global (nu exista func_def in interiorul unui body) */
 func_def : type_spec ID '(' params ')' body
          // { analyzer->declareFunc($1, $2, $4); }
-         | VOID ID '(' params ')' body
          ;
 
 params : /* vid */
@@ -170,7 +169,6 @@ statement : lvalue ASSIGN expr ';'
 
 if_stmt : IF '(' expr ')' block
         | IF '(' expr ')' block ELSE block
-        | IF '(' expr ')' block ELSE if_stmt
         ;
 
 /* ---------------- interogari pe tabele ---------------- */
@@ -181,12 +179,8 @@ query : INSERT INTO ID VALUES expr                 /* expr: un record */
       | select_query
       ;
 
-select_query : SELECT field_sel FROM ID where_opt
+select_query : SELECT id_list FROM ID where_opt
              ;
-
-field_sel : '*'
-          | id_list
-          ;
 
 id_list : ID
         | id_list ',' ID
