@@ -102,7 +102,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 31 "Tablang.y"
+#line 32 "Tablang.y"
 
     char* string;
     int ival;

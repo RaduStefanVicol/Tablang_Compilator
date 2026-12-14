@@ -80,6 +80,7 @@ using namespace std; //adaugat ca sa fim comozi
 #include <cstdlib>
 
 vector<string> sourceLines; //fisier citire adaugat pt rand eroare
+bool hasErrors = false;
 
 extern FILE* yyin;
 extern char* yytext;
@@ -90,7 +91,7 @@ void yyerror(const char * s);
 //class SymTable* current;    //nu tb la pct 1 lab 12 + eroare + ne tb mai tarziu maybe
 //class Analyzer* analyzer;   //nu tb la pct 1 lab 12 + eroare + ne tb mai tarziu maybe
 
-#line 94 "Tablang.tab.c"
+#line 95 "Tablang.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -594,15 +595,15 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,    73,    73,    77,    78,    81,    82,    83,    87,    90,
-      91,    94,    99,   100,   101,   107,   112,   116,   117,   120,
-     121,   133,   136,   139,   140,   143,   148,   149,   152,   153,
-     158,   159,   160,   161,   162,   163,   164,   165,   166,   167,
-     170,   171,   176,   177,   178,   179,   182,   185,   186,   189,
-     190,   193,   196,   197,   203,   204,   205,   206,   207,   208,
-     209,   210,   211,   212,   213,   214,   215,   216,   217,   218,
-     219,   220,   221,   222,   223,   224,   225,   229,   230,   233,
-     236,   237,   240,   241,   245,   248,   249,   252,   253,   256
+       0,    74,    74,    78,    79,    82,    83,    84,    88,    91,
+      92,    95,   100,   101,   102,   108,   113,   117,   118,   121,
+     122,   134,   137,   140,   141,   144,   149,   150,   153,   154,
+     159,   160,   161,   162,   163,   164,   165,   166,   167,   168,
+     171,   172,   177,   178,   179,   180,   183,   186,   187,   190,
+     191,   194,   197,   198,   204,   205,   206,   207,   208,   209,
+     210,   211,   212,   213,   214,   215,   216,   217,   218,   219,
+     220,   221,   222,   223,   224,   225,   226,   230,   231,   234,
+     237,   238,   241,   242,   246,   249,   250,   253,   254,   257
 };
 #endif
 
@@ -1315,28 +1316,28 @@ yyreduce:
   switch (yyn)
     {
   case 12: /* type_spec: TYPE  */
-#line 99 "Tablang.y"
+#line 100 "Tablang.y"
                                   { (yyval.string) = (yyvsp[0].string); }
-#line 1321 "Tablang.tab.c"
+#line 1322 "Tablang.tab.c"
     break;
 
   case 13: /* type_spec: ID  */
-#line 100 "Tablang.y"
+#line 101 "Tablang.y"
                                   { (yyval.string) = (yyvsp[0].string); }
-#line 1327 "Tablang.tab.c"
+#line 1328 "Tablang.tab.c"
     break;
 
   case 14: /* type_spec: TABLE '<' ID '>'  */
-#line 101 "Tablang.y"
+#line 102 "Tablang.y"
                                   {
                                       (yyval.string) = (char*)malloc(strlen((yyvsp[-1].string)) + 8);
                                       sprintf((yyval.string), "table<%s>", (yyvsp[-1].string));
                                   }
-#line 1336 "Tablang.tab.c"
+#line 1337 "Tablang.tab.c"
     break;
 
 
-#line 1340 "Tablang.tab.c"
+#line 1341 "Tablang.tab.c"
 
       default: break;
     }
@@ -1529,10 +1530,11 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 259 "Tablang.y"
+#line 260 "Tablang.y"
 
 
 void yyerror(const char * s) {
+    hasErrors = true;
     cout << "error:" << s << " at line: " << yylineno << endl;
 
     if (yylineno > 0 && yylineno <= (int)sourceLines.size()) {
@@ -1579,7 +1581,7 @@ int main(int argc, char** argv) {
     // current = new SymTable("global");
     // analyzer = new Analyzer(current);
 
-    yyparse();
+    //yyparse();
 
     // ORIGINAL
     // cout << "Variables:" << endl;
@@ -1590,7 +1592,18 @@ int main(int argc, char** argv) {
     // delete current;
 
     // ADDED: Close the file used by Flex
+    //fclose(yyin);
+
+    //return 0;
+
+    //New end for no errors:
+    int result = yyparse();
+
     fclose(yyin);
 
-    return 0;
+    if (!hasErrors && result == 0) {
+        cout << "The program is correct! No errors found." << endl;
+    }
+
+    return result;
 }

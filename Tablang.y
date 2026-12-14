@@ -17,6 +17,7 @@ using namespace std; //adaugat ca sa fim comozi
 #include <cstdlib>
 
 vector<string> sourceLines; //fisier citire adaugat pt rand eroare
+bool hasErrors = false;
 
 extern FILE* yyin;
 extern char* yytext;
@@ -259,6 +260,7 @@ field_init : ID ':' expr
 %%
 
 void yyerror(const char * s) {
+    hasErrors = true;
     cout << "error:" << s << " at line: " << yylineno << endl;
 
     if (yylineno > 0 && yylineno <= (int)sourceLines.size()) {
@@ -305,7 +307,7 @@ int main(int argc, char** argv) {
     // current = new SymTable("global");
     // analyzer = new Analyzer(current);
 
-    yyparse();
+    //yyparse();
 
     // ORIGINAL
     // cout << "Variables:" << endl;
@@ -316,7 +318,18 @@ int main(int argc, char** argv) {
     // delete current;
 
     // ADDED: Close the file used by Flex
+    //fclose(yyin);
+
+    //return 0;
+
+    //New end for no errors:
+    int result = yyparse();
+
     fclose(yyin);
 
-    return 0;
+    if (!hasErrors && result == 0) {
+        cout << "The program is correct! No errors found." << endl;
+    }
+
+    return result;
 }

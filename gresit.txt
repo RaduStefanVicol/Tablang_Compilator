@@ -1,0 +1,7 @@
+djcnljch djcnljch
+dmdm
+record()
+record[]
+run{
+    x=3;;;
+}
