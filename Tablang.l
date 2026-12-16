@@ -1,5 +1,4 @@
 %{
-    //cod modificat plecand de la limbaj.l din laborator
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,7 +37,6 @@
 [a-zA-Z_][a-zA-Z0-9_]* {yylval.string = strdup(yytext); return ID;}
 
 \"[^\"\n]*\" {
-    /* fara ghilimele */
     yylval.string = strdup(yytext + 1);
     yylval.string[strlen(yylval.string) - 1] = '\0';
     return STR;

@@ -7,7 +7,6 @@
 
 using namespace std;
 
-// Un parametru al unei functii
 class Param {
 public:
     string type;
@@ -24,11 +23,11 @@ public:
 class Symbol {
 public:
     string    name;
-    string    type;     // var: tipul variabilei; func: tipul returnat
-    string    kind;     // "var" sau "func"
+    string    type;     
+    string    kind;     
 
-    Value     value;    // var: valoarea curenta (setata la asignare)
-    ParamList params;   // func: parametrii
+    Value     value;    
+    ParamList params;   
 
     Symbol() {}
     Symbol(const string& n, const string& t, const string& k)
@@ -39,12 +38,12 @@ class SymTable {
     string name;
     map<string, Symbol> ids;
 public:
-    SymTable* parent;                             // scope-ul care il contine (nullptr pentru global)
+    SymTable* parent;                             
 
     SymTable(const string& name, SymTable* parent = nullptr) : name(name), parent(parent) {}
     const string& getName() const { return name; }
-    bool existsId(const string& id) const { return ids.count(id) > 0; }   // doar in acest scope
-    Symbol* getSymbol(const string& id);          // doar in acest scope; nullptr daca nu exista
+    bool existsId(const string& id) const { return ids.count(id) > 0; }   
+    Symbol* getSymbol(const string& id);          
     void addVar(const string& type, const string& id);
     void addFunc(const string& type, const string& id, const ParamList& params);
     void printVars();

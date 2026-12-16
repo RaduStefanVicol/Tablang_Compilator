@@ -14,7 +14,8 @@ void SymTable::addVar(const string &type, const string &id)
 
 void SymTable::addFunc(const string &type, const string &id, const ParamList &params)
 {
-    /*add function symbol*/
+    
+    
 }
 
 void SymTable::printVars()

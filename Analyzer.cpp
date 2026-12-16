@@ -9,14 +9,13 @@ void Analyzer::error(const string& msg) {
 
 void Analyzer::enterScope(const string& name) {
     cout << "[line " << yylineno << "] enter scope " << name << endl;
-    table = new SymTable(name, table);   // noul scope are ca parinte scope-ul curent
-    tables.push_back(table); //La Tablang s-ar putea sa ajute sa returnam pointer la tabel
-    //Ca sa stim la ce tabel suntem
+    table = new SymTable(name, table);   
+    tables.push_back(table); 
 }
 
 void Analyzer::exitScope() {
     cout << "[line " << yylineno << "] exit scope " << table->getName() << endl;
-    table = table->parent;               // tabela ramane in `tables`, pentru afisare
+    table = table->parent;               
 }
 
 void Analyzer::printTables() {

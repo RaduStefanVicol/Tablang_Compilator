@@ -3,7 +3,6 @@
 
 using namespace std;
 
-// Wrapper peste valorile de tip int si float.
 class Value {
 public:
     string type;     
